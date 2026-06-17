@@ -2,10 +2,10 @@
   "appVersion": "dev10000000000",
   "release": "dev",
   "datasetService": {
-    "api": "http://asaserver.i3m.upv.es:8000/api/v1",
-    "projectLogo": "http://asaserver.i3m.upv.es:8000/api/v1"
+    "api": "http://eucaim.dev.localhost:8000/api/v1",
+    "projectLogo": "http://eucaim.dev.localhost:8000/api/v1"
   },
-  "tracerService": "http://asaserver.i3m.upv.es:8000/api/v1/tracer-service",
+  "tracerService": "http://eucaim.dev.localhost:8000/api/v1/tracer-service",
   "caseExplorer": {
       "name": "Case Explorer",
       "title": "Launch the case explorer (Quibim Precision)",
@@ -19,11 +19,11 @@
   "defaultLimitTraces": 4,
   "defaultLimitAccess": 4,
   "defaultLimitUsers": 4,
-  "userAccountUrl": "https://asaserver.i3m.upv.es:20001/auth/realms/CHAIMELEON/account",
+  "userAccountUrl": "https://keycloak.eucaim.dev.localhost:20000/auth/realms/CHAIMELEON/account",
   "refreshDatasetCreate": 5000,
   "keycloak": {
     "config": {
-      "url": "https://asaserver.i3m.upv.es:20000/auth",
+      "url": "https://keycloak.eucaim.dev.localhost:20000/auth",
       "realm": "CHAIMELEON",
       "clientId": "dataset-explorer"
     },
