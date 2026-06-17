@@ -11,7 +11,6 @@
     "build-prod-eucaim": "node configure.js prod-eucaim && tsc -b && PUBLIC_URL=/dataset-service/web vite build",
     "build-prod-test": "node configure.js prod-test && tsc -b && PUBLIC_URL=/dataset-service/web vite build",
     "build-prod-test-eucaim": "node configure.js prod-test-eucaim && tsc -b && PUBLIC_URL=/dataset-service-test/web vite build",
-    "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview"
