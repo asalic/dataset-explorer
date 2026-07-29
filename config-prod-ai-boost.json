@@ -1,0 +1,60 @@
+{
+  "appVersion": "<replace_me>",
+  "release": "prod-ai-boost",
+  "publicURL": "/dataset-service/web",
+  "datasetService": {
+    "api": "https://ai-boost.cancerimage.eu/dataset-service/api",
+    "projectLogo": "https://ai-boost.cancerimage.eu/dataset-service"
+  },
+  "tracerService": "https://ai-boost.cancerimage.eu/tracer-service/tracer/api/v1",
+  "appsDashboard": "https://ai-boost.cancerimage.eu/apps",
+  "basename": "/dataset-service",
+  "defaultLimitDatasets": 30,
+  "defaultLimitStudies": 30,
+  "defaultLimitTraces": 30,
+  "defaultLimitAccess": 30,
+  "defaultLimitUsers": 30,
+  "userAccountUrl": "https://ai-boost.cancerimage.eu/auth/realms/EUCAIM-NODE/account",
+  "refreshDatasetCreate": 15000,
+  "keycloak": {
+    "config": {
+      "url": "https://ai-boost.cancerimage.eu/auth/",
+      "realm": "EUCAIM-NODE",
+      "clientId": "dataset-explorer"
+    },
+    "initOptions": {
+      "responseMode": "fragment",
+      "checkLoginIframe": true,
+      "onLoad": "check-sso"
+    }
+  },
+  "project": {
+    "name": "AI-BOOST",
+    "doi": null,
+    "termsConditions": "https://dashboard.eucaim.cancerimage.eu/eucaim_usage_policy.pdf",
+    "privacyPolicy": "https://dashboard.eucaim.cancerimage.eu/privacy-policy",
+    "favicon": "/eucaim-logo.jpg",
+    "sla": "https://ai-boost.cancerimage.eu/dataset-service/web/sla.pdf"
+  },
+  "externalLinks": {
+    "supportReportRequest": "https://github.com/EUCAIM/UPV-node/issues",
+    "applicationCatalogue": "https://github.com/EUCAIM/upv-node-application-catalogue/blob/main/README.md",
+    "datasetUsageGuide": "https://github.com/EUCAIM/upv-node-workstation-images/blob/main/ubuntu-python/rootfs/home/ds/application-examples/dataset-access-guide.ipynb",
+    "workstationUsageGuide": "https://github.com/EUCAIM/upv-node-workstation-images/blob/main/usage-guide.md",
+    "appIntegration": "https://github.com/EUCAIM/upv-node-workstation-images/blob/main/README.md#how-to-integrate-your-application-in-the-platform"
+  },
+  "externalServices": [
+    {
+      "name": "App Dashboard",
+      "title": "Launch the applications' dashboard (Kubeapps)",
+      "link": "https://ai-boost.cancerimage.eu/apps/",
+      "icon": "/icons/kubeapps.png"
+    },
+    {
+      "name": "Desktop Apps Access",
+      "title": "Access your desktop cluster applications (Apache Guacamole)",
+      "link": "https://ai-boost.cancerimage.eu/guacamole/",
+      "icon": "/icons/guacamole.png"
+    }
+  ]
+}
