@@ -90,7 +90,6 @@ function NavbarView() {
                         { data?.includes(INDEX_OPERATIONS.PROJECTS) ? <Nav.Link as={Link} title="Manage the projects" to={UrlFactory.projects()}>Projects</Nav.Link> : <></>}
                         { data?.includes(INDEX_OPERATIONS.SITES) ? <Nav.Link as={Link} title="Manage the sites" to={UrlFactory.sites()}>Sites</Nav.Link> : <></> }
                         { data?.includes(INDEX_OPERATIONS.USERS) ? <Nav.Link as={Link} title="Manage the users" to={UrlFactory.users()}>Users</Nav.Link> : <></> }
-                        { data?.includes(INDEX_OPERATIONS.DATASET_TRANSFERS) ? <Nav.Link as={Link} title="Manage dataset transfers" to={UrlFactory.datasetTransfers()}>Transfers</Nav.Link> : <></> }
                         <NavDropdown title="Documentation" id="documentation-dropdown">
                             <NavDropdown.Item key="Workstation_Usage_Guide" title="Workstation Usage Guide" href={config.externalLinks.workstationUsageGuide} target="_blank">Workstation Usage</NavDropdown.Item>
                             <NavDropdown.Item key="Dataset_Usage_Guide" title="Dataset Usage Guide" href={config.externalLinks.datasetUsageGuide} target="_blank">Dataset Usage</NavDropdown.Item>

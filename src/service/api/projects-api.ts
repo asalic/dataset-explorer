@@ -1,11 +1,12 @@
 import { EndpointBuilder } from "@reduxjs/toolkit/query";
 import {api} from "./api";
 import { BASE_URL_API, call, generateError } from "./common-api";
-import { GetProjectConfigT, GetProjectsT, GetProjectT, GetSubprojectsT, PatchProjectT, PutProjectConfigT, PutProjectLogoT, PutProjectT, PutSubprojectT } from "./projects-api-types";
-import ProjectList from "../../model/project/ProjectList";
-import Project from "../../model/project/Project";
-import ProjectConfig from "../../model/project/ProjectConfig";
-import SubprojectList from "../../model/project/SubprojectList";
+import { type GetProjectConfigT, type GetProjectsT, type GetProjectT, type GetSubprojectsT, type PatchProjectT, 
+    type PutProjectConfigT, type PutProjectLogoT, type PutProjectT, type PutSubprojectT } from "./projects-api-types";
+import type ProjectList from "../../model/project/ProjectList";
+import type Project from "../../model/project/Project";
+import type ProjectConfig from "../../model/project/ProjectConfig";
+import type SubprojectList from "../../model/project/SubprojectList";
 
 export const projectsApi = api.injectEndpoints({
   endpoints: (build: EndpointBuilder<any, any, any>) => ({

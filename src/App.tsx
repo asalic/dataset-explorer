@@ -30,6 +30,7 @@ import SubprojectEditor from "./components/project/subproject/SubprojectEditor";
 import SitesMainView from "./components/site/SitesMainView";
 import SiteCreatorView from "./components/site/SiteCreatorView";
 import NewDataset from "./components/data/datasets/dataset/NewDataset";
+import DatasetTransfersMain from "./components/data/datasets/transfers/DatasetTransfersMain";
 
 interface Dsv {
     tab: string;
@@ -153,7 +154,7 @@ function App({ keycloakReady }: AppProps) {
                     <Route path={`/users/:username/${UserView.TAB_LOGS}`}
                         element={<UserView showDialog={showDialog} keycloakReady={keycloakReady}
                             postMessage={postMessage} dataManager={dataManager} activeTab={UserView.TAB_LOGS} />} />
-
+                    <Route path={UrlFactory.datasetTransfers()} element={<DatasetTransfersMain keycloakReady={keycloakReady} />} />
                     <Route path="*" element={
                         <main style={{ padding: "1rem" }}>
                             <p>There is nothing here!</p>

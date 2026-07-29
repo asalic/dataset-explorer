@@ -1,20 +1,19 @@
-import { Link, useLocation } from "react-router-dom";
-import { useEffect } from 'react' ;
+import { Link } from "react-router-dom";
 import { Breadcrumb } from 'react-bootstrap';
 import type BreadcrumbElem from "../../model/BreadcrumbElem";
 
 interface BreadcrumbsProps {
       elems: BreadcrumbElem[];
+      className?: string;
 }
 
 function Breadcrumbs(props: BreadcrumbsProps) {
-   let location = useLocation();
 
-   useEffect(() => {
-         console.log(`You changed the page to: ${location.pathname}`);
-   }, [location]);
+//    useEffect(() => {
+//          console.log(`You changed the page to: ${location.pathname}`);
+//    }, [location]);
 
-  return (<Breadcrumb>
+  return (<Breadcrumb className={props.className}>
     <Breadcrumb.Item key="1" linkAs={Link} linkProps={{ to: "/" }}>Home</Breadcrumb.Item>
     {props.elems.map((value: BreadcrumbElem, index: number) => {
           return <Breadcrumb.Item key={index + 1} {...(value.active ? {active: true} : {})}

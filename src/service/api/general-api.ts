@@ -1,6 +1,6 @@
 import { EndpointBuilder } from "@reduxjs/toolkit/query";
 import {api} from "./api";
-import { GetIndexOperations } from "./general-api-types";
+import { type GetIndexOperations } from "./general-api-types";
 import { BASE_URL_API, call, generateError } from "./common-api";
 
 export const generalApi = api.injectEndpoints({

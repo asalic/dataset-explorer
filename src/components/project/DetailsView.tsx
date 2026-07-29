@@ -3,8 +3,7 @@ import { Alert, Col, Container, Image, Row } from "react-bootstrap";
 import ErrorView from "../common/ErrorView";
 import LoadingView from "../common/LoadingView";
 import { useKeycloak } from "@react-keycloak/web";
-import { api } from "../../service/api/api";
-import { useGetProjectConfigQuery, useGetProjectQuery, usePatchProjectMutation } from "../../service/api/projects-api";
+import { projectsApi, useGetProjectConfigQuery, useGetProjectQuery, usePatchProjectMutation } from "../../service/api/projects-api";
 import { Link, useParams } from "react-router-dom";
 import Util from "../../Util";
 import NoLogoAvailable from "../common/NoLogoAvailable";
@@ -62,7 +61,7 @@ function DetailsView({ keycloakReady, showDialog }: DetailsViewProps): JSX.Eleme
         }
     );
     const fulfilledTimeStamp = useAppSelector(
-        (state) => api.endpoints.getProject.select(projectArgs)(state)?.fulfilledTimeStamp
+        (state) => projectsApi.endpoints.getProject.select(projectArgs)(state)?.fulfilledTimeStamp
     );
 
     // const { dataUpdatedAt } = api.endpoints.getProject.useQueryState({token: keycloak.token,

@@ -23,8 +23,8 @@ export default class UrlFactory {
         return `${UrlFactory.singleData(singleDataType)}/${id}/details`
     }
 
-    public static datasetNew() {
-        return "/datasets/new";
+    public static datasetNew(queryParams?: UrlTags) {
+        return `/datasets/new${UrlFactory.queryParams(queryParams)}`;
     }
 
     public static sites(): string { return `/sites`}
@@ -66,6 +66,12 @@ export default class UrlFactory {
     public static userLogs(username: string): string {
         return `${this.userBase(username)}/${UserView.TAB_LOGS}`;
     }
+
+    public static datasetTransfers(): string { return `/datasetTransfers`;}
+
+    public static datasetTransfer(id: string): string { return `/datasetTransfers/${id}`;}
+
+    public static externalDatasetsSubfolders(): string { return "/externalDatasetsInDatalake";}
 
     public static fair(): string { return `/fair`; }
 

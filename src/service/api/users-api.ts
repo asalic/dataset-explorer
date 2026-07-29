@@ -1,11 +1,12 @@
 import { EndpointBuilder } from "@reduxjs/toolkit/query";
 import {api} from "./api";
-import ItemPage from "../../model/ItemPage";
-import UserListItem from "../../model/user/UserListItem";
-import { GetUserManagementJobLogsT, GetUserManagementJobsT, GetUserRolesT, GetUserSitesT, GetUsersPageT, GetUserT, PutUserT } from "./users-api-types";
+import type ItemPage from "../../model/ItemPage";
+import type UserListItem from "../../model/user/UserListItem";
+import { type GetUserManagementJobLogsT, type GetUserManagementJobsT, type GetUserRolesT, 
+    type GetUserSitesT, type GetUsersPageT, type GetUserT, type PutUserT } from "./users-api-types";
 import { BASE_URL_API, call, generateError } from "./common-api";
-import User from "../../model/user/User";
-import ManagementJob from "../../model/ManagementJob";
+import type User from "../../model/user/User";
+import type ManagementJob from "../../model/ManagementJob";
 
 export const usersApi = api.injectEndpoints({
   endpoints: (build: EndpointBuilder<any, any, any>) => ({

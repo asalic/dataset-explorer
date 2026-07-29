@@ -1,10 +1,9 @@
 import { type EndpointBuilder } from "@reduxjs/toolkit/query";
 import SingleDataFactory from "../../api/SingleDataFactory";
-import AclUser from "../../model/AclUser";
-import DeletedSingleData from "../../model/DeletedSingleData";
-import SingleData from "../../model/SingleData";
-import ItemPageSingleData from "../../model/singledata/ItemPageSingleData";
-import SingleDataPageItem from "../../model/SingleDataPageItem";
+import type AclUser from "../../model/AclUser";
+import type DeletedSingleData from "../../model/DeletedSingleData";
+import type SingleData from "../../model/SingleData";
+import type SingleDataPageItem from "../../model/SingleDataPageItem";
 import Util from "../../Util";
 import {api} from "./api";
 import { BASE_URL_API, call, generateError } from "./common-api";
@@ -14,6 +13,7 @@ import {
     PostSingleDataRecollectMetadataT, PostSingleDataRestartCreationT, PutSingleDataAclT
 } from "./singledata-api-types";
 import CheckIntegrity from "../../model/CheckIntegrity";
+import type ItemPageSingleData from "../../model/data/common/ItemPageSingleData";
 
 export const singledataApi = api.injectEndpoints({
     endpoints: (build: EndpointBuilder<any, any, any>) => ({

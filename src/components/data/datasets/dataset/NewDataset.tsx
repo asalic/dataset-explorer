@@ -3,19 +3,22 @@ import { type ChangeEvent, type FormEvent, useCallback, useEffect, useState } fr
 import LoadingView from "../../../common/LoadingView";
 import ErrorView from "../../../common/ErrorView";
 import { useGetProjectsQuery, useLazyGetSubprojectsQuery } from "../../../../service/api/projects-api";
-import { useLazyGetUpgradableDatasetsQuery, usePostDatasetMutation } from "../../../../service/api/datasets-api";
+import { useLazyGetExternalDatasetsSubfoldersQuery, useLazyGetUpgradableDatasetsQuery, usePostDatasetMutation } from "../../../../service/api/datasets-api";
 import { useGetSingleDataPageQuery } from "../../../../service/api/singledata-api";
 import SingleDataType from "../../../../model/SingleDataType";
 import Util from "../../../../Util";
 import { Alert, Button, Col, Container, Form, Row } from "react-bootstrap";
 import type Subproject from "../../../../model/project/Subproject";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import UrlFactory from "../../../../service/UrlFactory";
 import CollectionMethodType from "../../../../model/CollectionMethodType";
 import SingleDataTypeApiType from "../../../../model/SingleDataTypeApiType";
 import type UpgradableDataset from "../../../../model/UpgradableDataset";
 import Select, { type Props, type GroupBase, type SingleValue } from "react-select";
 import MultiMessageBox from "../../../common/MultiMessageBox";
+import NewDatasetFromType from "./NewDatasetFromType";
+
+const DEFAULT_CREATION_TYPE = "EFORMS_INDEX";
 
 interface SelOpt {
     value: string;
@@ -52,8 +55,15 @@ export default function NewDataset({ keycloakReady }: NewDatasetProps): JSX.Elem
     const [previousId, setPreviousId] = useState<SelOpt | null>(null);
     const navigate = useNavigate();
     const [project, setProject] = useState<string>("");
+    // const [creationMethod, setCreationMethod] = useState<NewDatasetFromType>(NewDatasetFromType.EFORMS_INDEX);
     const [subproject, setSubproject] = useState<string>("");
     const [createNotAllowedMsgs, setCreateNotAllowedMsgs] = useState<string[]>([]);
+    const [searchParams, setSearchParams] = useSearchParams("");
+
+    const creationType = searchParams.get("type") ?? "";
+    const transferId: string = searchParams.get("transferId") ?? "";
+    const name = searchParams.get("name");
+    const provenance = searchParams.get("provenance");
 
     const datasetsQuery = useGetSingleDataPageQuery({
         token: keycloak.token,
@@ -77,6 +87,8 @@ export default function NewDataset({ keycloakReady }: NewDatasetProps): JSX.Elem
 
     const [subprojectsQueryLazy, subprojectsQueryLazyState] = useLazyGetSubprojectsQuery();
     const [upgradeableQueryLazy, upgradeableQueryLazyState] = useLazyGetUpgradableDatasetsQuery();
+    const [externalSubfoldersQueryLazy, externalSubfoldersQueryLazyState] = useLazyGetExternalDatasetsSubfoldersQuery();
+
 
     const [postDataset] = usePostDatasetMutation();
 
@@ -93,6 +105,26 @@ export default function NewDataset({ keycloakReady }: NewDatasetProps): JSX.Elem
         }
 
     }, [projectsQuery.data, setProject, upgradeableQueryLazy, keycloak.token])
+
+    // Execute when dataset creation method in query params changes
+    useEffect(() => {
+        // let newType = "EFORMS_INDEX";
+
+        if (keycloak.token) {
+            if (creationType === null || !(creationType in NewDatasetFromType)) {
+                Util.updSearchParams({
+                    type: DEFAULT_CREATION_TYPE
+                }, searchParams, setSearchParams);
+                // newType = creationType;//NewDatasetFromType[creationType as keyof typeof NewDatasetFromType];
+            } else if (creationType === "EXTERNAL_SUBFOLDER") {
+                externalSubfoldersQueryLazy({
+                    token: keycloak.token
+                });
+            }
+        }
+
+
+    }, [keycloak.token])
 
     // Execute when the project changes
     useEffect(() => {
@@ -111,17 +143,17 @@ export default function NewDataset({ keycloakReady }: NewDatasetProps): JSX.Elem
     // SHow warning for those cases when the user is not allows to create a dataset
     useEffect(() => {
         const msgs = [];
-        if (subprojectsQueryLazyState.data?.list.length === 0) {
+        if (creationType === "EFORMS_INDEX" && subprojectsQueryLazyState.data?.list.length === 0) {
             msgs.push("Please choose a project with subprojects to create a dataset.");
         }
-        if (previousId === null || upgradeableQueryLazyState.data?.length === 0) {
+        if (creationType === "EFORMS_INDEX" && (previousId === null || upgradeableQueryLazyState.data?.length === 0)) {
             msgs.push("Please choose the previous version of the dataset.");
         }
-        if (upgradeableQueryLazyState.data?.length === 0) {
+        if (creationType === "EFORMS_INDEX" && upgradeableQueryLazyState.data?.length === 0) {
             msgs.push("Please select a project with upgradeable datasets that allows you to set a previous version for this dataset.");
         }
         setCreateNotAllowedMsgs(msgs)
-    }, [previousId, subprojectsQueryLazyState.data, upgradeableQueryLazyState.data, setCreateNotAllowedMsgs]);
+    }, [creationType, previousId, subprojectsQueryLazyState.data, upgradeableQueryLazyState.data, setCreateNotAllowedMsgs]);
 
     const onProjectChange = (event: ChangeEvent<HTMLSelectElement>) => {
         const code = event.target.value;
@@ -140,14 +172,34 @@ export default function NewDataset({ keycloakReady }: NewDatasetProps): JSX.Elem
         setSubproject(event.target.value);
     }
 
+    const onCreationMethodChange = (event: ChangeEvent<HTMLSelectElement>) => {
+        const type = event.target.value
+        Util.updSearchParams({
+            type
+        }, searchParams, setSearchParams);
+        if (type === "EXTERNAL_SUBFOLDER") {
+            if (keycloak.token) {
+                externalSubfoldersQueryLazy({
+                    token: keycloak.token
+                });
+            } else {
+                console.error("Token is undefined!")
+            }
+        }
+    }
+
     const updSelectedOption = useCallback((newVal: SingleValue<SelOpt>) => {
         setPreviousId(newVal);
     }, [setPreviousId]);
 
     const isFormDisabled = subprojectsQueryLazyState.isLoading || projectsQuery.isLoading
-        || upgradeableQueryLazyState.isLoading;
-    const submitDisabled = isFormDisabled || subprojectsQueryLazyState.data?.list.length === 0
-        || upgradeableQueryLazyState.data?.length === 0 || previousId === null;
+        || upgradeableQueryLazyState.isLoading
+        || externalSubfoldersQueryLazyState.isLoading;
+    const submitDisabled = isFormDisabled
+        || (creationType === "EFORMS_INDEX" && subprojectsQueryLazyState.data?.list.length === 0)
+        || (creationType === "EFORMS_INDEX" && upgradeableQueryLazyState.data?.length === 0)
+        || (creationType === "EFORMS_INDEX" && previousId === null)
+        || (creationType === "EXTERNAL_SUBFOLDER" && externalSubfoldersQueryLazyState.data?.length === 0);
 
     const onCreateDataset = useCallback(async (e: FormEvent<HTMLFormElement>) => {
         setErrorPostDataset(null);
@@ -155,8 +207,25 @@ export default function NewDataset({ keycloakReady }: NewDatasetProps): JSX.Elem
         e.preventDefault();
         // const type = [];
         // const collectionMethod = [];
-        console.log(previousId);
-        formData.append("previousId", previousId?.value ?? "")
+        const qParams = Object.create(null);
+        if (creationType === "EFORMS_INDEX") {
+            formData.append("previousId", previousId?.value ?? "");
+        } else if (creationType === "TRANSFER") {
+            qParams["transferId"] = formData.get("transferId");
+            formData.delete("project");
+            formData.delete("subproject");
+            formData.delete("index");
+            formData.delete("clinicalData");
+        } else if (creationType === "EXTERNAL_SUBFOLDER") {
+            qParams["externalSubfolder"] = formData.get("externalSubfolder");
+            formData.delete("project");
+            formData.delete("subproject");
+            formData.delete("index");
+            formData.delete("clinicalData");
+        } else {
+            setErrorPostDataset(`Unhandled creation type '${creationType}'`);
+            return;
+        }
         // for (const pair of formData.entries()) {
         //     // if (pair[0].startsWith(TYPE_PREFIX)) {
         //     //     type.push(pair[0].substring(TYPE_PREFIX.length));
@@ -172,13 +241,14 @@ export default function NewDataset({ keycloakReady }: NewDatasetProps): JSX.Elem
         try {
             const result = await postDataset({
                 token: keycloak.token ?? "",
-                formData
+                formData,
+                qParams
             }).unwrap();
             window.location.href = result.url;
         } catch (e: any) {
             setErrorPostDataset(Util.getError(e).message);
         }
-    }, [setErrorPostDataset, previousId, postDataset, keycloak.token, setErrorPostDataset])
+    }, [creationType, setErrorPostDataset, previousId, postDataset, keycloak.token, setErrorPostDataset])
 
     if (!keycloakReady) {
         return <LoadingView fullMessage="Connecting to the OIDC provider, please wait..." />
@@ -192,6 +262,8 @@ export default function NewDataset({ keycloakReady }: NewDatasetProps): JSX.Elem
         return <ErrorView message={Util.getError(projectsQuery.error).message} />
     } else if (subprojectsQueryLazyState.isError) {
         return <ErrorView message={`Cannot load subprojects: ${Util.getError(subprojectsQueryLazyState.error).message}`} />
+    } else if (externalSubfoldersQueryLazyState.isError) {
+        return <ErrorView message={`Cannot load external subfolders: ${Util.getError(externalSubfoldersQueryLazyState.error).message}`} />
     } else if (upgradeableQueryLazyState.isError) {
         return <ErrorView message={`Cannot load upgradable datasets: ${Util.getError(subprojectsQueryLazyState.error).message}`} />
     } else if (projectsQuery.data && (projectsQuery.data as string[]).length === 0) {
@@ -204,67 +276,93 @@ export default function NewDataset({ keycloakReady }: NewDatasetProps): JSX.Elem
                 subprojectsQueryLazyState.isLoading ? <LoadingView what={`subprojects of project '${project}'`} />
                     : null
             }
+            {
+                externalSubfoldersQueryLazyState.isLoading ? <LoadingView what={`external subfolders`} />
+                    : null
+            }
             <MultiMessageBox variant="warning" messages={createNotAllowedMsgs} />
             {
                 errorPostDataset ? <ErrorView message={`Error creating the dataset: ${errorPostDataset}`} /> : null
             }
-            <Alert variant="info">
-                This approach is designed for creating new versions of existing datasets.
-                To get started, please access this page from a desktop running on our platform that has access to the base dataset.
-                You can then use the existing <b>index.json</b> and <b>eforms.json</b> files as a starting point to modify or adjust the content.
-            </Alert>
+            {
+                creationType === "EFORMS_INDEX" ? <Alert variant="info">
+                    This approach is designed for creating new versions of existing datasets.
+                    To get started, please access this page from a desktop running on our platform that has access to the base dataset.
+                    You can then use the existing <b>index.json</b> and <b>eforms.json</b> files as a starting point to modify or adjust the content.
+                </Alert> : <></>
+            }
+
             <Form onSubmit={onCreateDataset} className="px-3">
                 <Row>
                     <Col xxl="4" md="6">
+                        <Form.Group title="Select the method to create datasets." className="mb-4">
+                            <Form.Label>Dataset from:</Form.Label>
+                            <Form.Select aria-label="Choose dataset creation method" value={creationType}
+                                onChange={onCreationMethodChange} disabled={isFormDisabled}>
+                                {
+                                    Object.entries(NewDatasetFromType).map(([k, v]) =>
+                                        <option key={k} value={k}>{v}</option>)
+                                }
+
+                            </Form.Select>
+                        </Form.Group>
                         <Form.Group title="Short descriptive name." className="mb-4">
                             <Form.Label>Name</Form.Label>
-                            <Form.Control type="text" placeholder="Short descriptive name." disabled={isFormDisabled} name="name" />
+                            <Form.Control type="text" placeholder="Short descriptive name." disabled={isFormDisabled} name="name"
+                                defaultValue={decodeURIComponent(name ?? "")} />
                         </Form.Group>
                         <Form.Group title="Dataset version." className="mb-4">
                             <Form.Label>Version</Form.Label>
                             <Form.Control type="text" placeholder="The version of this dataset." disabled={isFormDisabled} name="version" />
                         </Form.Group>
-                        <Form.Group controlId="project" className="mb-4">
-                            <Form.Label>Project</Form.Label>
-                            <Form.Select aria-label="Select project" value={project} onChange={onProjectChange} disabled={isFormDisabled} name="project">
-                                {
-                                    projectsList.map((p: string) => <option key={p} value={p}>{p}</option>)
-                                }
-                            </Form.Select>
-                        </Form.Group>
-                        <Form.Group controlId="subproject" className="mb-4">
 
-                            <Form.Label>Subproject</Form.Label>
-                            {
-                                subprojectsQueryLazyState.data?.list.length === 0 ?
-                                    <Alert variant="info">This project doesn't have any subprojects</Alert>
-                                    : <Form.Select aria-label="Select project" value={subproject}
-                                        onChange={onSubprojectChange} disabled={isFormDisabled} name="subproject">
+                        {
+                            creationType === "EFORMS_INDEX" ? <>
+                                <Form.Group controlId="project" className="mb-4">
+                                    <Form.Label>Project</Form.Label>
+                                    <Form.Select aria-label="Select project" value={project} onChange={onProjectChange} disabled={isFormDisabled} name="project">
                                         {
-                                            subprojectsQueryLazyState.data?.list.map((p: Subproject) => <option key={p.code} value={p.code}>{p.name}</option>)
+                                            projectsList.map((p: string) => <option key={p} value={p}>{p}</option>)
                                         }
                                     </Form.Select>
-                            }
+                                </Form.Group>
+                                <Form.Group controlId="subproject" className="mb-4">
 
-                        </Form.Group>
-                        <Form.Group title="Previous dataset version." className="mb-4">
-                            <Form.Label>Previous dataset</Form.Label>
-                            {/* <Form.Control type="text" placeholder="When it is a new version of a previous dataset." 
+                                    <Form.Label>Subproject</Form.Label>
+                                    {
+                                        subprojectsQueryLazyState.data?.list.length === 0 ?
+                                            <Alert variant="info">This project doesn't have any subprojects</Alert>
+                                            : <Form.Select aria-label="Select project" value={subproject}
+                                                onChange={onSubprojectChange} disabled={isFormDisabled} name="subproject">
+                                                {
+                                                    subprojectsQueryLazyState.data?.list.map((p: Subproject) => <option key={p.code} value={p.code}>{p.name}</option>)
+                                                }
+                                            </Form.Select>
+                                    }
+
+                                </Form.Group>
+                                <Form.Group title="Previous dataset version." className="mb-4">
+                                    <Form.Label>Previous dataset</Form.Label>
+                                    {/* <Form.Control type="text" placeholder="When it is a new version of a previous dataset." 
                                 disabled={isFormDisabled} name="previousId" /> */}
-                            <CustomSelect
-                                isClearable
-                                isSearchable
-                                value={previousId}
-                                onChange={updSelectedOption}
-                                options={upgradeableQueryLazyState.data?.map(e => { return toSelId(e); }) ?? []}
-                            />
-                        </Form.Group>
+                                    <CustomSelect
+                                        isClearable
+                                        isSearchable
+                                        value={previousId}
+                                        onChange={updSelectedOption}
+                                        options={upgradeableQueryLazyState.data?.map(e => { return toSelId(e); }) ?? []}
+                                    />
+                                </Form.Group>
+                            </>
+                                : <></>
+                        }
 
                         <Form.Group title="Short text with the provenance of the data." className="mb-4">
                             <Form.Label>Provenance</Form.Label>
                             <Form.Control as="textarea" rows={3}
                                 placeholder="Short text with the provenance of the data."
-                                disabled={isFormDisabled} name="provenance" />
+                                disabled={isFormDisabled} name="provenance"
+                                defaultValue={decodeURIComponent(provenance ?? "")} />
                         </Form.Group>
                     </Col>
                     <Col xxl="8" md="6">
@@ -286,7 +384,8 @@ export default function NewDataset({ keycloakReady }: NewDatasetProps): JSX.Elem
                                 <Form.Group title="Collection method." className="mb-4">
                                     <Form.Label>Collection method</Form.Label>
                                     {
-                                        Object.values(CollectionMethodType).map(c => <Form.Check key={c} name="collectionMethod" type="switch" label={c} value={c} />)
+                                        Object.values(CollectionMethodType).map(c =>
+                                            <Form.Check key={c} name="collectionMethod" type="switch" label={c} value={c} />)
                                     }
 
                                 </Form.Group>
@@ -298,14 +397,57 @@ export default function NewDataset({ keycloakReady }: NewDatasetProps): JSX.Elem
                                         placeholder="Short text with the intended purpose of the dataset."
                                         disabled={isFormDisabled} name="purpose" />
                                 </Form.Group>
-                                <Form.Group className="mb-4" title="The eforms.json containing the clinical data to upload">
-                                    <Form.Label>Clinical data file upload</Form.Label>
-                                    <Form.Control type="file" disabled={isFormDisabled} name="clinicalData" />
-                                </Form.Group>
-                                <Form.Group controlId="index" className="mb-4" title="The index.json to upload">
-                                    <Form.Label>Index file upload</Form.Label>
-                                    <Form.Control type="file" disabled={isFormDisabled} name="index" />
-                                </Form.Group>
+                                {
+                                    creationType === "EFORMS_INDEX" ? <>
+                                        <Form.Group className="mb-4" title="The eforms.json containing the clinical data to upload">
+                                            <Form.Label>Clinical data file upload</Form.Label>
+                                            <Form.Control type="file" disabled={isFormDisabled} name="clinicalData" />
+                                        </Form.Group>
+                                        <Form.Group controlId="index" className="mb-4" title="The index.json to upload">
+                                            <Form.Label>Index file upload</Form.Label>
+                                            <Form.Control type="file" disabled={isFormDisabled} name="index" />
+                                        </Form.Group>
+                                    </>
+                                        : <></>
+                                }
+                                {
+                                    creationType === "TRANSFER" ?
+                                        <Form.Group className="mb-4"
+                                            title="The ID of the transfer that created the temporary data that will be used tocreate this dataset">
+                                            <Form.Label>Transfer ID</Form.Label>
+                                            <Form.Control type="text" placeholder="ID of the transfer that created temporary data"
+                                                disabled={isFormDisabled} name="transferId"
+                                                defaultValue={transferId} />
+                                        </Form.Group>
+                                        : <></>
+                                }
+                                {
+                                    creationType === "EXTERNAL_SUBFOLDER" ?
+                                        <Form.Group className="mb-4" title="The name of the subfolder that holds the external data for this transfer.">
+
+
+                                            {
+                                                externalSubfoldersQueryLazyState.data?.length === 0 ?
+                                                    <Alert variant="info">There are no external subfolders.</Alert>
+                                                    : <>
+                                                        <Form.Label>External subfolder</Form.Label>
+                                                        <Form.Select
+                                                            aria-label="Choose the name of the subfolder that holds the external data for this transfer."
+                                                            disabled={isFormDisabled} name="externalSubfolder"
+                                                            defaultValue={externalSubfoldersQueryLazyState.data?.[0]}>
+                                                            {
+                                                                externalSubfoldersQueryLazyState.data?.map((folder) =>
+                                                                    <option key={folder} value={folder}>{folder}</option>)
+                                                            }
+
+                                                        </Form.Select>
+                                                    </>
+                                            }
+                                        </Form.Group>
+                                        : <></>
+                                }
+
+
                             </Col>
                         </Row>
                     </Col>

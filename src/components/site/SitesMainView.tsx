@@ -30,7 +30,7 @@ export default function SitesMainView({keycloakReady}: SitesMainViewProps): JSX.
         token: keycloak.token
         },
         {
-            skip: !keycloak.authenticated
+            skip: !keycloakReady || !keycloak.authenticated
         });
 
     const updSelectedCode = (newCode: string | null) => {
@@ -45,6 +45,7 @@ export default function SitesMainView({keycloakReady}: SitesMainViewProps): JSX.
     const onNew = useCallback(() => {
         navigate(UrlFactory.siteCreator());
     }, [navigate])
+
     if (isError) {
         return  <ErrorView message={Util.getError(error).message} />;
     } else if (isLoading || isFetching) {

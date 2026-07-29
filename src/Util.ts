@@ -13,6 +13,14 @@ export default class Util {
   static RELEASE_MINI_NODE = "mini-node";
   static RELEASE_UNDEFINED = undefined;
 
+  static getEnumKeyByValue<E extends Record<string, string | number>>(
+    enumType: E,
+    value: E[keyof E]
+  ): keyof E | undefined {
+    return (Object.keys(enumType) as Array<keyof E>)
+      .find(key => enumType[key] === value);
+  }
+
   static isError(e: any): boolean {
     return e &&
       e.stack &&
@@ -22,16 +30,21 @@ export default class Util {
   };
 
   static getError(errorRaw: any): Error {
+    if (errorRaw === null || errorRaw === undefined) {
+      return new Error("An unknown error has occured");
+    }
     if (Util.isError(errorRaw)) {
       return errorRaw;
     }
 
     let errorProc = errorRaw;
     if ("data" in errorRaw) {
+      if (errorRaw.data === null || errorRaw === undefined) {
+        return new Error("An unknown error has occured");
+      }
       errorProc = errorRaw.data;
     }
 
-    console.log(errorProc);
     let error = null;
     if (typeof errorProc === "string") {
       try {
