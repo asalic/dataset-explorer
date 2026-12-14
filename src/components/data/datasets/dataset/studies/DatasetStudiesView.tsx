@@ -79,11 +79,6 @@ function generateSeriesCell(series: Series[], seriesLimit: number): JSX.Element 
   if (series.length === 0) {
     return <Fragment />;
   }
-
- //  { generateSeriesCellView(row.original.series, row.original.visibleSeriesLimit) }
- //  { (row.original.visibleSeriesLimit > STUDY_VISIBLE_SERIES ? <Button size="sm" variant="link" >...>></Button> :
- //    ( row.original.visibleSeriesLimit == row.original.series.length ? )
- // ) }
   return (<>{generateSeriesCellView(series, seriesLimit)}</>);
 }
 
@@ -116,7 +111,6 @@ function DatasetStudiesView(props: DatasetStudiesViewProps): JSX.Element {
   }, [skip, limit, updSearchParams, searchParams, setSearchParams]);
   useEffect(() => {
     if (props.keycloakReady && keycloak.authenticated && props.datasetId) {
-      console.log("load");
         setData( prevValues => {
            return { ...prevValues, loading: true, error: null, data: null, statusCode: -1 }
         });
@@ -138,12 +132,7 @@ function DatasetStudiesView(props: DatasetStudiesViewProps): JSX.Element {
             });
         }
   }, [props.datasetId, props.keycloakReady, keycloak.authenticated, searchParams, setSearchParams]);
-  // const lastPage = Number(props.studiesCount) % Number(limit) === 0 ? 0 : 1;
-  // let numPages = Math.floor(Number(props.studiesCount) / Number(limit)) + lastPage;
-  // if (numPages === 0)
-  //   numPages = 1;
 
-  // const page = Number(skip) / Number(limit) + 1;
   const columns = useMemo(
     () => [
 
@@ -197,13 +186,6 @@ function DatasetStudiesView(props: DatasetStudiesViewProps): JSX.Element {
       <div className="d-flex flex-row justify-content-center w-100" >
         <PaginationFooter skip={skip} limit={limit} total={data.data?.total ?? 0} onSkipChange={onSkipChange} />
       </div>
-            {/* <div className="w-100" >
-        <Button className="position-relative me-4" disabled={page === 1 ? true : false}
-          onClick={(e) => setSkip(skip - limit)}>Previous</Button>
-        <Button className="position-relative me-4"  disabled={page === numPages ? true : false}
-          onClick={(e) => setSkip(skip + limit)}>Next</Button>
-        <span>Page <b>{page}</b> of <b>{numPages}</b></span>
-      </div> */}
     </Container>);
 }
 
