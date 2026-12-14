@@ -3,7 +3,6 @@ import { Badge, Table as BTable, Button } from 'react-bootstrap';
 import { ArrowDownUp, CaretDownFill, CaretUpFill } from "react-bootstrap-icons";
 import { useTable, useRowSelect, useFilters, useGlobalFilter, useSortBy, Row, Column, CellProps } from 'react-table';
 import { Fragment, useMemo, useRef, useState } from 'react';
-import { matchSorter } from 'match-sorter';
 
 import DataManager from "../../../../api/DataManager";
 import type MainTableSortBy from "../../../../model/MainTableSortBy"
@@ -233,12 +232,12 @@ function DefaultColumnFilter({
 //   )
 // }
 
-function fuzzyTextFilterFn(rows: ReadonlyArray<Row>, id: string, filterValue: string): Array<Row> {
-    return matchSorter(rows, filterValue, { keys: [row => row.values[id]] })
-}
+// function fuzzyTextFilterFn(rows: ReadonlyArray<Row>, id: string, filterValue: string): Array<Row> {
+//     return matchSorter(rows, filterValue, { keys: [row => row.values[id]] })
+// }
 
-// Let the table remove the filter if the string is empty
-fuzzyTextFilterFn.autoRemove = (val: string) => !val;
+// // Let the table remove the filter if the string is empty
+// fuzzyTextFilterFn.autoRemove = (val: string) => !val;
 
 // Define a custom filter filter function!
 // function filterGreaterThan(rows, id, filterValue) {

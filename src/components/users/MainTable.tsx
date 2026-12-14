@@ -3,7 +3,6 @@ import { Badge, Table as BTable } from 'react-bootstrap';
 import { ArrowDownUp, CaretDownFill, CaretUpFill } from "react-bootstrap-icons";
 import { useTable, useRowSelect, useFilters, useGlobalFilter, useSortBy, Row, Column, CellProps } from 'react-table';
 import { Fragment, useMemo } from 'react';
-import {matchSorter} from 'match-sorter';
 
 import DataManager from "../../api/DataManager";
 import TableNoData from "../common/TableNoData";
@@ -35,13 +34,6 @@ function DefaultColumnFilter({column: { filterValue, preFilteredRows, setFilter 
     />
   )
 }
-
-function fuzzyTextFilterFn(rows: ReadonlyArray<Row>, id: string, filterValue: string): Array<Row> {
-  return matchSorter(rows, filterValue, { keys: [row => row.values[id]] })
-}
-
-// Let the table remove the filter if the string is empty
-fuzzyTextFilterFn.autoRemove = (val: string) => !val;
 
 
 interface MoreLinkProps {
