@@ -8,9 +8,9 @@
   "tracerService": "http://eucaim.dev.localhost:8000/api/tracer-service",
   "caseExplorer": {
       "name": "Case Explorer",
-      "title": "Launch the case explorer (Quibim Precision)",
-      "link": "https://chaimeleon-eu.i3m.upv.es/omni/",
-      "icon": "/icons/quibim.png"
+      "title": "Launch the case explorer",
+      "link": "",
+      "icon": "/icons/ce.png"
   },
   "appsDashboard": "",
   "basename": "",
@@ -19,12 +19,12 @@
   "defaultLimitTraces": 4,
   "defaultLimitAccess": 4,
   "defaultLimitUsers": 4,
-  "userAccountUrl": "https://keycloak.eucaim.dev.localhost:20000/auth/realms/CHAIMELEON/account",
+  "userAccountUrl": "http://keycloak.eucaim.dev.localhost:28080/auth/realms/TEST/account",
   "refreshDatasetCreate": 5000,
   "keycloak": {
     "config": {
-      "url": "https://keycloak.eucaim.dev.localhost:20000/auth",
-      "realm": "CHAIMELEON",
+      "url": "http://keycloak.eucaim.dev.localhost:28080/auth/",
+      "realm": "DEV",
       "clientId": "dataset-explorer"
     },
     "initOptions": {
@@ -34,31 +34,31 @@
     }
   },
   "project": {
-    "name": "CHAIMELEON",
-    "doi": "10.3030/952172",
+    "name": "DEV",
+    "doi": "DOI",
     "termsConditions": "/terms-and-conditions.pdf",
     "privacyPolicy": "/privacy-policy.pdf",
-    "favicon": "/chaimeleon-logo.svg",
+    "favicon": "/logo.svg",
     "sla": "/sla.pdf"
   },
   "externalLinks": {
-    "supportReportRequest": "https://github.com/chaimeleon-eu/CHAIMELEON-Platform/issues",
-    "applicationCatalogue": "https://github.com/chaimeleon-eu/application-catalogue/blob/main/README.md",
-    "datasetUsageGuide": "https://github.com/chaimeleon-eu/workstation-images/blob/main/ubuntu-python/rootfs/home/chaimeleon/application-examples/dataset-access-guide.ipynb",
-    "workstationUsageGuide": "https://github.com/chaimeleon-eu/workstation-images/blob/main/usage-guide.md",
-    "appIntegration": "https://github.com/chaimeleon-eu/workstation-images/blob/main/README.md#how-to-integrate-your-application-in-chaimeleon-platform"
+    "supportReportRequest": "localhost/issues",
+    "applicationCatalogue": "localhost",
+    "datasetUsageGuide": "localhost",
+    "workstationUsageGuide": "localhost",
+    "appIntegration": "localhost"
   },
   "externalServices": [
     {
       "name": "App Dashboard",
       "title": "Launch the applications' dashboard (Kubeapps)",
-      "link": "https://chaimeleon-eu.i3m.upv.es/apps/",
+      "link": "localhost",
       "icon": "/icons/kubeapps.png"
     },
     {
       "name": "Desktop Apps Access",
       "title": "Access your desktop cluster applications (Apache Guacamole)",
-      "link": "https://chaimeleon-eu.i3m.upv.es/guacamole/",
+      "link": "localhost",
       "icon": "/icons/guacamole.png"
     }
 
