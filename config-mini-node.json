@@ -5,7 +5,6 @@
       "api": "https://localhost/dataset-service/api",
       "projectLogo": "https://localhost/dataset-service"
     },
-    "tracerService": "https://localhost/tracer-service/tracer/api/v1",
     "caseExplorer": {
         "name": "Case Explorer",
         "title": "Launch the case explorer (QP-Insights)",

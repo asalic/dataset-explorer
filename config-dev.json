@@ -5,7 +5,6 @@
     "api": "http://eucaim.dev.localhost:8000/api",
     "projectLogo": "http://eucaim.dev.localhost:8000/api"
   },
-  "tracerService": "http://eucaim.dev.localhost:8000/api/tracer-service",
   "caseExplorer": {
       "name": "Case Explorer",
       "title": "Launch the case explorer",

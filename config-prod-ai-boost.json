@@ -6,7 +6,6 @@
     "api": "https://ai-boost.cancerimage.eu/dataset-service/api",
     "projectLogo": "https://ai-boost.cancerimage.eu/dataset-service"
   },
-  "tracerService": "https://ai-boost.cancerimage.eu/tracer-service/tracer/api/v1",
   "appsDashboard": "https://ai-boost.cancerimage.eu/apps",
   "basename": "/dataset-service",
   "defaultLimitDatasets": 30,

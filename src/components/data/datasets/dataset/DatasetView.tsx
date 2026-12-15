@@ -154,15 +154,16 @@ function DatasetView(props: DatasetViewProps) {
                 title: "Studies",
                 view: <DatasetStudiesView datasetId={datasetId} keycloakReady={props.keycloakReady}
                     postMessage={props.postMessage} dataManager={props.dataManager}/>
-            },
-            {
-                eventKey: "history",
-                title: "History",
-                view: <HistoryView singleDataId={datasetId} keycloakReady={props.keycloakReady} postMessage={props.postMessage} 
-                    dataManager={props.dataManager}/>
-
             }
         );
+        if (dataset?.["allowedActionsForTheUser"].includes("viewHistory")) {
+            result.push({
+                eventKey: "history",
+                title: "History",
+                view: <HistoryView singleDataType={SingleDataType.DATASET} singleDataId={datasetId} keycloakReady={props.keycloakReady} />
+
+            });
+        }
         if (dataset?.["allowedActionsForTheUser"].includes("viewAccessHistory")) {
             result.push({
                 eventKey: "access",

@@ -5,8 +5,7 @@ import UserView from "../components/users/user/UserView";
 import type UrlTags from "../model/UrlTags";
 
 /**
- * TO BE USED WITH THE REACT ROUTER (navigate, Link etc.)
- * this class generates various links used around the web app, EXCEPT those used to call the API
+ * this class generates various links used around the web app
  */
 export default class UrlFactory {
 
@@ -77,11 +76,21 @@ export default class UrlFactory {
 
     public static support(): string { return `/support`; }
 
+    public static tracingPage(singleDataId: string, singleDataType: SingleDataType, queryParams?: UrlTags): string {
+        return `/${Util.singleDataPath(singleDataType)}/${singleDataId}/history${UrlFactory.queryParams(queryParams)}`;
+    }
+
     public static queryParams(qps?: UrlTags): string {
         if (qps) { 
             let qpA = [];
             for (const [k, v] of Object.entries(qps)) {
-                qpA.push(`${k}=${v}`);
+                if (Array.isArray(v)) {
+                    for (const item of v) {
+                        qpA.push(`${k}=${item}`);
+                    }
+                } else {
+                    qpA.push(`${k}=${v}`);
+                }
             }
             return `?${qpA.join("&")}`;
         } else {
